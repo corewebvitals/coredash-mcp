@@ -1,110 +1,100 @@
 # CoreDash MCP Server
 
-Real User Monitoring for Core Web Vitals. Query LCP, INP, and CLS field data from real visitors through the Model Context Protocol.
+Core Web Vitals from real users, in your AI assistant. Check any site in Google's CrUX before you install anything, add your own site from the chat, then ask which page, LCP element or script to fix first.
 
-The MCP server is hosted at `https://app.coredash.app/api/mcp`. This repo holds the public connector docs and registry manifest. You do not need to install or run a server. You connect your MCP client directly to the hosted endpoint.
+The server is hosted at `https://app.coredash.app/api/mcp` (streamable HTTP). There is nothing to install or run. This repo holds the connector docs and the registry manifest.
+
+- CoreDash in the Claude directory: https://claude.ai/directory/connectors/coredash
+- Docs and every tool: https://www.coredash.app/core-web-vitals-mcp-server
+- How agents sign in: https://www.coredash.app/auth.md
 
 ## What CoreDash is
 
-CoreDash is a Real User Monitoring platform built around Core Web Vitals. It collects LCP, INP, and CLS from real visitors and lets you segment by page template, country, device, browser, OS, and 20 plus other dimensions. Data is stored in the EU. The product runs without consent banners. Paid plans start at $19 per month. More at [coredash.app](https://coredash.app).
+CoreDash is Real User Monitoring (RUM) for Core Web Vitals. A small script on your site measures LCP, INP and CLS, plus FCP and TTFB, from real visitors in Chrome, Safari and Firefox. You split every metric by page, device, country, browser, the LCP element, the script behind a slow interaction and about 40 more dimensions. More at [coredash.app](https://www.coredash.app).
 
-## Tools exposed via MCP
+## Connect
 
-| Tool | Purpose |
-|---|---|
-| `get_metrics` | Current performance scores at p75. Filter and group by any dimension. Use for "what is" questions. |
-| `get_timeseries` | Metric over time with an `improving`, `stable`, or `regressing` summary. Use for regressions and trends. |
-| `get_histogram` | Distribution shape of a single metric across roughly 40 buckets. Use to see whether traffic is bimodal, long tailed, or evenly slow. |
+### Claude
 
-All three tools return rated buckets (`good`, `improve`, `poor`) matching the Core Web Vitals thresholds. Filter dimensions include device (`d`), country (`cc`), page path (`ff`), URL (`u`), browser, OS, and the LCP / INP / CLS attribution element selectors.
-
-## Authentication
-
-The server supports two methods:
-
-1. **OAuth (recommended).** Point your MCP client at the server URL and complete the browser sign-in when prompted — no API key required. The server follows the `WWW-Authenticate` discovery flow and publishes `/.well-known/oauth-authorization-server` and `/.well-known/oauth-protected-resource`.
-2. **API key.** Best for CI or headless use. Generate one at [coredash.app/settings/api](https://coredash.app/settings/api) and pass it as `Authorization: Bearer cdk_YOUR_API_KEY`.
-
-Anonymous calls succeed for `initialize` (so clients can introspect server capabilities) and fail for any tool call.
-
-## Connecting
+Add CoreDash from the [Claude directory](https://claude.ai/directory/connectors/coredash), or on claude.ai open Customize, Connectors, Add custom connector, name it CoreDash and paste `https://app.coredash.app/api/mcp`. Sign in to CoreDash and approve. On a Team or Enterprise plan an owner adds the connector first under Organization settings, Connectors.
 
 ### Claude Code
-
-Add the server, then authenticate in the browser:
 
 ```bash
 claude mcp add --transport http coredash https://app.coredash.app/api/mcp
 ```
 
-Run `/mcp` inside Claude Code, select **coredash**, and complete the OAuth sign-in.
-
-To use an API key instead (e.g. in CI), pass it as a header:
+Run `/mcp` in Claude Code, choose **coredash** and sign in in the browser. For CI or a script without a browser, send a key:
 
 ```bash
 claude mcp add --transport http coredash https://app.coredash.app/api/mcp \
-  --header "Authorization: Bearer cdk_YOUR_API_KEY"
+  --header "Authorization: Bearer cdk_master_your_key"
 ```
 
-### Cursor
+### ChatGPT
 
-Add to `~/.cursor/mcp.json`, then click **Login** on the server in Cursor's MCP settings to complete OAuth:
+Add a custom MCP server in ChatGPT's settings, paste the server URL, choose OAuth and sign in to CoreDash.
+
+### Cursor, VS Code, Windsurf and other clients without OAuth
+
+Cursor reads `~/.cursor/mcp.json` (every project) or `.cursor/mcp.json` (one project):
 
 ```json
 {
   "mcpServers": {
     "coredash": {
-      "url": "https://app.coredash.app/api/mcp"
+      "url": "https://app.coredash.app/api/mcp",
+      "headers": { "Authorization": "Bearer cdk_master_your_key" }
     }
   }
 }
 ```
 
-To use an API key instead, add a `"headers"` block with `"Authorization": "Bearer cdk_YOUR_API_KEY"`.
-
-### VS Code
-
-Add to `.vscode/mcp.json` in your workspace (or the user config via the **MCP: Open User Configuration** command). VS Code prompts you to sign in on first use:
-
-```json
-{
-  "servers": {
-    "coredash": {
-      "type": "http",
-      "url": "https://app.coredash.app/api/mcp"
-    }
-  }
-}
-```
-
-To use an API key instead, add a `"headers"` block with `"Authorization": "Bearer cdk_YOUR_API_KEY"`.
-
-### Windsurf
-
-Same JSON shape as Cursor, in the Windsurf MCP settings.
+VS Code (`.vscode/mcp.json`) and Windsurf take the same URL and header. Make the key at [app.coredash.app/account/api-keys](https://app.coredash.app/account/api-keys).
 
 ### Any other MCP client
 
-Point it at `https://app.coredash.app/api/mcp` with the `streamable-http` transport. Clients that support OAuth discover the flow via the `WWW-Authenticate` header; otherwise pass an `Authorization: Bearer cdk_YOUR_API_KEY` header.
+Point it at `https://app.coredash.app/api/mcp`. A client with OAuth finds the flow through the `WWW-Authenticate` header on the first `401`: OAuth 2.1 with Dynamic Client Registration and PKCE, scope `mcp:read`. A client without OAuth sends `Authorization: Bearer cdk_master_...`. Details: [auth.md](https://www.coredash.app/auth.md).
 
-## Example queries
+## Tools (33)
+
+Without a site in CoreDash:
+
+| Tool | What it does |
+|---|---|
+| `check_site` | Google's CrUX for any address, mobile and desktop: pass or fail at p75, the share of Good page views and 25 weekly values of history |
+| `run_lighthouse` | One Lighthouse test of any page: the score, the LCP element and the failing audits. 3 a day per account |
+| `add_site` | Adds the person's site (the assistant asks first) and returns the `<head>` snippet, the WordPress plugin and a prompt for an AI coding tool |
+| `install_status` | Whether the script is on the homepage and page views come in |
+
+With a site:
+
+- **Numbers:** `get_summary`, `get_timeseries`, `get_breakdown`, `get_histogram`, `get_phases` (sub-phases of LCP, INP and TTFB), `get_values`, `get_segment_timeseries`, `list_dimensions`, `list_projects`, `list_views`
+- **What to fix:** `get_fix_first`, `list_issues`, `get_issue`
+- **Releases and budgets:** `list_changes`, `get_change`, `get_release_check`, `list_budgets`
+- **CrUX:** `get_crux` (with the day Search Console is expected to show each metric as Good), `get_crux_targets`
+- **Lab and traces:** `list_lighthouse_monitors`, `get_lighthouse_monitor`, `get_lighthouse_run`, `start_lighthouse_run`, `get_trace`, `start_trace`
+- **Single page views:** `list_deep_scan_views`, `get_deep_scan_view`
+- **Uptime:** `list_uptime_monitors`, `get_uptime_monitor`
+
+Four tools write: `add_site`, `run_lighthouse`, `start_trace` and `start_lighthouse_run`. None changes or deletes anything on your website.
+
+## Example questions
 
 ```
-Why is LCP slow on mobile in Germany this week?
-Has INP regressed on the product detail template in the last 24 hours?
-Show me the LCP distribution on /checkout/* in the US.
+Search Console says example.com fails Core Web Vitals on mobile. How bad is it?
+Which pages fail INP on mobile this week, and what do they share?
+What should I fix first on my site?
+Did yesterday's release make LCP slower?
 ```
 
 ## Registry listing
 
-This server is published on the [Official MCP Registry](https://registry.modelcontextprotocol.io) as `io.github.corewebvitals/coredash`. From there it propagates to PulseMCP, Smithery, Glama, and Windsurf.
+Published on the [Official MCP Registry](https://registry.modelcontextprotocol.io) as `io.github.corewebvitals/coredash`. The manifest is [`server.json`](./server.json); a push that changes it publishes the new version through the workflow in `.github/workflows/publish-mcp.yml`. The same record is served as an MCP Server Card at https://www.coredash.app/.well-known/mcp/server-card.json.
 
-The registry manifest is in [`server.json`](./server.json). To publish a new version, edit the file and run `mcp-publisher publish`.
+## Related
 
-## Related projects
-
-- [`cwv-superpowers`](https://github.com/corewebvitals/cwv-superpowers). Skills package for Claude Code, Cursor, and Gemini that drives this MCP server to diagnose and fix Core Web Vitals issues.
-- [Core Web Vitals Visualizer](https://chromewebstore.google.com/detail/core-web-vitals-visualize/mcffmgagphgpgkdclllnilokablhjcge). Chrome extension. Lets you see CWV metrics overlayed on any page.
+- [`cwv-superpowers`](https://github.com/corewebvitals/cwv-superpowers): agent skills for Claude Code, Cursor and Gemini CLI that use this server to diagnose LCP, INP and CLS.
 
 ## License
 

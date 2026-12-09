@@ -1,13 +1,20 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.corewebvitals/coredash",
-  "description": "Real User Monitoring for Core Web Vitals. Query LCP, INP, CLS field data from real visitors.",
-  "version": "1.0.1",
+  "title": "CoreDash",
+  "description": "Core Web Vitals from real users: check any site in CrUX, add yours, find what to fix first.",
+  "version": "2.0.0",
   "repository": {
     "url": "https://github.com/corewebvitals/coredash-mcp",
     "source": "github"
   },
-  "websiteUrl": "https://coredash.app",
+  "websiteUrl": "https://www.coredash.app/core-web-vitals-mcp-server",
+  "icons": [
+    {
+      "src": "https://app.coredash.app/coredashlogo.svg",
+      "mimeType": "image/svg+xml"
+    }
+  ],
   "remotes": [
     {
       "type": "streamable-http",
@@ -15,8 +22,8 @@
       "headers": [
         {
           "name": "Authorization",
-          "description": "Bearer token in the format 'Bearer cdk_YOUR_API_KEY'. Generate a key at https://coredash.app/settings/api. OAuth is also supported via WWW-Authenticate discovery.",
-          "isRequired": true,
+          "description": "Optional. Clients with OAuth sign in through the browser and need no key. A client without OAuth sends an account key: Bearer cdk_master_..., made at https://app.coredash.app/account/api-keys.",
+          "isRequired": false,
           "isSecret": true
         }
       ]
