@@ -1,0 +1,11 @@
+{
+  "name": "coredash",
+  "version": "2.0.0",
+  "description": "Core Web Vitals from real users: check any site in CrUX, add yours, find what to fix first.",
+  "mcpServers": {
+    "coredash": {
+      "httpUrl": "https://app.coredash.app/api/mcp"
+    }
+  },
+  "contextFileName": "GEMINI.md"
+}

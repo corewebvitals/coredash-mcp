@@ -31,6 +31,14 @@ claude mcp add --transport http coredash https://app.coredash.app/api/mcp \
   --header "Authorization: Bearer cdk_master_your_key"
 ```
 
+### Gemini CLI
+
+```bash
+gemini extensions install https://github.com/corewebvitals/coredash-mcp
+```
+
+Start Gemini CLI, run `/mcp auth coredash` and sign in in the browser.
+
 ### ChatGPT
 
 Add a custom MCP server in ChatGPT's settings, paste the server URL, choose OAuth and sign in to CoreDash.
